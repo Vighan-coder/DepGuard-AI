@@ -1,0 +1,235 @@
+/* ==========================================================================
+   DepGuard AI — Glass-Pill Buttons (Buttons Only, Monochrome, No backdrop-filter)
+   ========================================================================== */
+
+.btn-glass,
+.btn-primary,
+.btn-secondary,
+.icon-btn,
+.rail-btn,
+.preset-chip,
+.filter-chip,
+.seg-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font: 600 15px/1 "Geist", sans-serif;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  isolation: isolate;
+  white-space: nowrap;
+  text-decoration: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform 180ms ease-out, filter 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.btn-glass::before,
+.btn-primary::before,
+.btn-secondary::before,
+.icon-btn::before,
+.rail-btn::before,
+.preset-chip::before,
+.filter-chip::before,
+.seg-btn::before {
+  content: "";
+  position: absolute;
+  inset: 1px 6% 50% 6%;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+}
+
+/* LIGHT glass: primary action (max one main CTA per view) */
+.btn-glass--light,
+.btn-primary,
+.filter-chip.active,
+.seg-btn.active {
+  color: #1A1A1A;
+  background: linear-gradient(180deg, #F2F2F3 0%, #E2E2E5 55%, #D0D0D4 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.14),
+    inset 0 0 14px rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 10px 28px rgba(255, 255, 255, 0.06);
+}
+
+.btn-glass--light::before,
+.btn-primary::before,
+.filter-chip.active::before,
+.seg-btn.active::before {
+  opacity: 1;
+}
+
+/* DARK glass: secondary actions, chips, icons, rail buttons */
+.btn-glass--dark,
+.btn-secondary,
+.icon-btn,
+.rail-btn,
+.preset-chip,
+.filter-chip,
+.seg-btn {
+  color: #FAFAFA;
+  background: linear-gradient(180deg, #2A2A2A 0%, #1A1A1A 60%, #131313 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.6),
+    0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn-glass--dark::before,
+.btn-secondary::before,
+.icon-btn::before,
+.rail-btn::before,
+.preset-chip::before,
+.filter-chip:not(.active)::before,
+.seg-btn:not(.active)::before {
+  opacity: 0.18;
+}
+
+/* Hover / Active / Focus / Disabled */
+.btn-glass:hover,
+.btn-primary:hover,
+.btn-secondary:hover,
+.icon-btn:hover,
+.rail-btn:hover,
+.preset-chip:hover,
+.filter-chip:hover,
+.seg-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.btn-glass:active,
+.btn-primary:active,
+.btn-secondary:active,
+.icon-btn:active,
+.rail-btn:active,
+.preset-chip:active,
+.filter-chip:active,
+.seg-btn:active {
+  transform: translateY(0) scale(0.98);
+  filter: brightness(0.97);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3), 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+.btn-glass:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.icon-btn:focus-visible,
+.rail-btn:focus-visible,
+.preset-chip:focus-visible,
+.filter-chip:focus-visible,
+.seg-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.35);
+  outline-offset: 3px;
+}
+
+.btn-glass:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.icon-btn:disabled,
+.rail-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+/* Size modifiers */
+.btn-glass--sm,
+.btn-sm,
+.preset-chip,
+.filter-chip,
+.seg-btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.btn-glass--icon,
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* Small inline icon buttons inside pills/modals */
+.pill-remove-btn,
+.upload-modal-head .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+/* Sidebar rail buttons: circular when collapsed, pill with label when expanded */
+.sidebar.collapsed .rail-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0 auto;
+}
+
+.sidebar:not(.collapsed) .rail-btn {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  justify-content: flex-start;
+  font-size: 13px;
+}
+
+/* Keep Segmented Switch container clean so individual .seg-btn pills show */
+.seg-switch {
+  display: inline-flex;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  overflow: visible;
+}
+
+/* Mobile responsiveness (375px - 768px) */
+@media (max-width: 640px) {
+  .btn-glass,
+  .btn-primary,
+  .btn-secondary {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .btn-glass--sm,
+  .btn-sm,
+  .preset-chip,
+  .filter-chip,
+  .seg-btn {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-glass,
+  .btn-primary,
+  .btn-secondary,
+  .icon-btn,
+  .rail-btn,
+  .preset-chip,
+  .filter-chip,
+  .seg-btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DepGuard AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <link rel="stylesheet" href="css/buttons.css?v=5" />
+</head>
+
+<body>
+  <canvas id="auralisBg" class="auralis-canvas" aria-hidden="true"></canvas>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Scan history and navigation">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand" title="DepGuard AI">
+            <span class="brand-mark"><i data-lucide="shield-check"></i></span>
+            <span class="sidebar-text brand-name">DepGuard AI</span>
+          </div>
+          <button type="button" id="collapseSidebarBtn" class="icon-btn" title="Toggle sidebar (Cmd/Ctrl+B)"
+            aria-label="Toggle sidebar">
+            <i data-lucide="panel-left-close"></i>
+          </button>
+        </div>
+
+        <nav class="rail-nav" aria-label="Quick actions">
+          <button type="button" id="newScanBtn" class="rail-btn" title="New Scan">
+            <i data-lucide="square-pen"></i>
+            <span class="sidebar-text">New Scan</span>
+          </button>
+          <button type="button" id="railSearchBtn" class="rail-btn" title="Search Scans (Cmd/Ctrl+K)">
+            <i data-lucide="search"></i>
+            <span class="sidebar-text">Search</span>
+          </button>
+          <button type="button" id="railUploadBtn" class="rail-btn" title="Upload requirements.txt">
+            <i data-lucide="upload"></i>
+            <span class="sidebar-text">Upload File</span>
+          </button>
+          <button type="button" id="railHistoryBtn" class="rail-btn" title="Recent Scans">
+            <i data-lucide="clock"></i>
+            <span class="sidebar-text">History</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-text section-label">Recent Scans</div>
+        <nav class="history-list" id="historyList" aria-label="Recent scans"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="api-pill" id="apiStatusPill" title="http://127.0.0.1:8000">
+          <span class="api-dot" id="apiStatusDot"></span>
+          <span class="sidebar-text" id="apiStatusText">Checking API</span>
+        </div>
+
+        <button type="button" id="railSettingsBtn" class="rail-btn" title="Settings">
+          <i data-lucide="settings"></i>
+          <span class="sidebar-text">Settings</span>
+        </button>
+
+        <button type="button" id="userProfileBtn" class="profile-btn" title="Sign in / Account">
+          <span class="profile-avatar" id="profileAvatar">
+            <i data-lucide="user"></i>
+          </span>
+          <div class="profile-meta sidebar-text">
+            <div class="profile-name" id="profileName">Sign in</div>
+            <div class="profile-sub" id="profileSub">Local session</div>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="mobile-header">
+        <button type="button" id="mobileMenuBtn" class="icon-btn" aria-label="Open sidebar">
+          <i data-lucide="menu"></i>
+        </button>
+        <span class="mobile-title">DepGuard AI</span>
+        <button type="button" id="cmdTriggerBtn" class="icon-btn" title="Command Palette (Cmd/Ctrl+K)"
+          aria-label="Open command palette">
+          <i data-lucide="command"></i>
+        </button>
+      </header>
+
+      <div class="workspace-scroll" id="workspaceScroll">
+        <!-- Hero View -->
+        <section class="hero-view" id="heroView">
+          <h1 class="hero-title">
+            Ship <span class="serif-accent">safer</span> Python dependencies
+          </h1>
+          <p class="hero-subtitle">
+            Click <strong style="color:var(--text);">+</strong> below to attach <code
+              class="mono">requirements.txt</code> and describe what you're building for deterministic CVE matching,
+            patched versions, and restrained AI guidance.
+          </p>
+
+          <!-- Preset Chips -->
+          <div class="preset-chips" aria-label="Stack presets">
+            <button type="button" class="preset-chip" data-context="Async FastAPI API">
+              <i data-lucide="zap"></i>
+              <span>Async FastAPI API</span>
+            </button>
+            <button type="button" class="preset-chip" data-context="Django Web App">
+              <i data-lucide="layers"></i>
+              <span>Django Web App</span>
+            </button>
+            <button type="button" class="preset-chip" data-context="ML / Data Pipeline">
+              <i data-lucide="cpu"></i>
+              <span>ML / Data Pipeline</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Loading Skeleton View -->
+        <section class="results-view" id="loadingView" hidden aria-live="polite">
+          <div class="progress-banner">
+            <div class="progress-step" id="progressStepText">Parsing requirements.txt</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+          <div class="skeleton-block"></div>
+          <div class="skeleton-block tall"></div>
+        </section>
+
+        <!-- Results View -->
+        <section class="results-view" id="resultsView" hidden></section>
+      </div>
+
+      <!-- Docked Prompt Bar -->
+      <div class="prompt-dock">
+        <form class="prompt-bar" id="scanForm">
+          <div class="attached-pill" id="attachedPill" hidden>
+            <i data-lucide="file-text"></i>
+            <span class="mono" id="attachedPillName">requirements.txt</span>
+            <span class="attached-pill-meta" id="attachedPillMeta"></span>
+            <button type="button" class="icon-btn pill-remove-btn" id="pillRemoveBtn" aria-label="Remove attached file">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <div class="prompt-row">
+            <button type="button" id="attachTriggerBtn" class="icon-btn attach-plus-btn" title="Attach requirements.txt"
+              aria-label="Attach requirements.txt">
+              <i data-lucide="plus"></i>
+            </button>
+
+            <button type="button" id="githubTriggerBtn" class="icon-btn attach-plus-btn" title="Scan a GitHub repo"
+              aria-label="Scan a GitHub repo">
+              <i data-lucide="git-branch"></i>
+            </button>
+
+            <input type="text" id="contextInput" class="prompt-input"
+              placeholder="What are you building? (e.g., Async FastAPI API on Python 3.12)" autocomplete="off"
+              aria-label="Describe what you are building" />
+
+            <div class="prompt-controls">
+              <label class="switch-control" title="Include AI Briefing with scan">
+                <input type="checkbox" id="includeAiToggle" class="switch-input" checked />
+                <span class="switch-label">AI Briefing</span>
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              </label>
+
+              <button type="submit" id="scanBtn" class="btn-primary" title="Run Scan (Cmd/Ctrl+Enter)">
+                <span>Scan</span>
+                <i data-lucide="arrow-up"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Upload Modal (opened by + button) -->
+  <div class="cmdk-backdrop" id="uploadModalBackdrop" hidden>
+    <div class="upload-modal" role="dialog" aria-modal="true" aria-label="Upload requirements.txt">
+      <div class="upload-modal-head">
+        <span>Upload dependency file</span>
+        <button type="button" class="icon-btn" id="closeUploadModalBtn" aria-label="Close upload dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Upload requirements.txt file">
+        <div class="upload-spotlight" id="uploadSpotlight" aria-hidden="true"></div>
+        <div class="upload-pattern" aria-hidden="true"></div>
+        <input type="file" id="dropFileInput" accept=".txt,.lock" hidden />
+
+        <div class="upload-default" id="uploadDefault">
+          <div class="upload-icon-box"><i data-lucide="upload-cloud"></i></div>
+          <div class="upload-title" id="uploadTitle">Drop requirements.txt or lockfile here</div>
+          <div class="upload-sub" id="uploadSub">or click to browse · requirements.txt, poetry.lock, uv.lock,
+            Pipfile.lock</div>
+        </div>
+
+        <div class="upload-success" id="uploadSuccess" hidden>
+          <div class="upload-file-meta">
+            <div class="upload-icon-box"><i data-lucide="file-text"></i></div>
+            <div class="upload-file-text">
+              <div class="upload-file-name mono" id="uploadFileName">requirements.txt</div>
+              <div class="upload-file-stats" id="uploadFileStats">0 KB · 0 packages detected</div>
+            </div>
+          </div>
+          <div class="upload-file-actions">
+            <button type="button" class="btn-secondary btn-sm" id="changeFileBtn">Change file</button>
+            <button type="button" class="icon-btn" id="removeFileBtn" title="Remove file" aria-label="Remove file">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="upload-error" id="uploadError" hidden>
+          <div class="upload-error-text" id="uploadErrorText">Invalid file.</div>
+          <button type="button" class="btn-secondary btn-sm" id="retryUploadBtn">Try again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Repo Scan Modal -->
+  <div class="cmdk-backdrop" id="githubModalBackdrop" hidden>
+    <div class="upload-modal" role="dialog" aria-modal="true" aria-label="Scan a GitHub repository">
+      <div class="upload-modal-head">
+        <span>Scan a GitHub repo</span>
+        <button type="button" class="icon-btn" id="closeGithubModalBtn" aria-label="Close GitHub scan dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+        <label style="display:flex;flex-direction:column;gap:6px;">
+          <span style="color:var(--text-muted);">Repository URL</span>
+          <input type="text" id="githubRepoUrlInput" class="prompt-input mono"
+            placeholder="https://github.com/owner/repo" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+          <span style="color:var(--text-muted);">Branch</span>
+          <input type="text" id="githubBranchInput" class="prompt-input mono" placeholder="main" value="main"
+            autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+          <span style="color:var(--text-muted);">Dependency file path</span>
+          <input type="text" id="githubFilePathInput" class="prompt-input mono" placeholder="requirements.txt"
+            value="requirements.txt" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <div id="githubModalError" class="upload-error-text" hidden></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn-secondary btn-sm" id="cancelGithubModalBtn">Cancel</button>
+          <button type="button" class="btn-primary btn-sm" id="startGithubScanBtn">
+            <span>Scan repo</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="cmdk-backdrop" id="settingsModalBackdrop" hidden>
+    <div class="upload-modal" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="upload-modal-head">
+        <span>Settings</span>
+        <button type="button" class="icon-btn" id="closeSettingsModalBtn" aria-label="Close settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+        <!-- Account -->
+        <div class="card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-weight:500;" id="settingsAccountName">Not signed in</div>
+            <div style="font-size:12px;color:var(--text-dim);" id="settingsAccountEmail">Local guest session</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a href="login.html" class="btn-secondary btn-sm" id="settingsSignInLink">Sign in</a>
+            <button type="button" class="btn-secondary btn-sm" id="settingsSignOutBtn" hidden>Sign out</button>
+          </div>
+        </div>
+
+        <!-- GitHub Connection -->
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <div style="font-weight:500;">GitHub Connection</div>
+              <div style="font-size:12px;color:var(--text-dim);" id="githubConnectionStatus">
+                Not connected
+              </div>
+            </div>
+            <span class="api-pill" id="githubConnectionPill" title="GitHub connection status">
+              <span class="api-dot" id="githubConnectionDot"></span>
+              <span id="githubConnectionPillText">Disconnected</span>
+            </span>
+          </div>
+
+          <label style="display:flex;flex-direction:column;gap:6px;">
+            <span style="color:var(--text-muted);font-size:12px;">Personal access token (repo scope)</span>
+            <input type="password" id="githubTokenInput" class="prompt-input mono" placeholder="ghp_..."
+              autocomplete="off" spellcheck="false" />
+          </label>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-secondary btn-sm" id="githubDisconnectBtn" hidden>Disconnect</button>
+            <button type="button" class="btn-primary btn-sm" id="githubConnectBtn">Connect</button>
+          </div>
+
+          <div id="githubSettingsError" class="upload-error-text" hidden></div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-weight:500;">Preferences</div>
+          <label class="switch-control" style="justify-content:space-between;width:100%;">
+            <span style="color:var(--text-muted);">Enable AI Briefing by default</span>
+            <span style="display:inline-flex;align-items:center;">
+              <input type="checkbox" id="defaultAiSetting" class="switch-input" checked />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Backend Connection -->
+        <div class="card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:500;">Backend Endpoint</div>
+            <div class="mono" style="font-size:12px;color:var(--text-dim);">http://127.0.0.1:8000</div>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="recheckApiBtn">Recheck</button>
+        </div>
+
+        <!-- Shortcuts -->
+        <div class="card" style="padding:14px;">
+          <div style="font-weight:500;margin-bottom:8px;">Keyboard Shortcuts</div>
+          <div style="display:flex;justify-content:space-between;color:var(--text-muted);padding:3px 0;">
+            <span>Command Palette</span><kbd class="kbd">Ctrl / Cmd + K</kbd>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:var(--text-muted);padding:3px 0;">
+            <span>Toggle Sidebar</span><kbd class="kbd">Ctrl / Cmd + B</kbd>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:var(--text-muted);padding:3px 0;">
+            <span>Run Scan</span><kbd class="kbd">Ctrl / Cmd + Enter</kbd>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Open Fix PR Confirm Modal -->
+  <div class="cmdk-backdrop" id="prConfirmBackdrop" hidden>
+    <div class="upload-modal" role="dialog" aria-modal="true" aria-label="Confirm fix pull request">
+      <div class="upload-modal-head">
+        <span>Open fix pull request</span>
+        <button type="button" class="icon-btn" id="closePrConfirmBtn" aria-label="Close PR confirm dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:500;">Target repository</div>
+          <div class="mono" style="font-size:12px;color:var(--text-dim);" id="prConfirmRepo">owner/repo</div>
+          <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);">
+            <span>Base branch: <span class="mono" id="prConfirmBaseBranch">main</span></span>
+            <span>File: <span class="mono" id="prConfirmFilePath">requirements.txt</span></span>
+          </div>
+        </div>
+
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:500;">Exact changes</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>Proposed branch</span>
+            <span class="mono" id="prConfirmHeadBranch">depguard/fix-cves</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>Commit message</span>
+            <span class="mono" id="prConfirmCommitMsg">chore(deps): patch vulnerable packages</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Version bumps</div>
+          <ul id="prConfirmChangesList"
+            style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:12px;">
+            <!-- populated by JS -->
+          </ul>
+        </div>
+
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-weight:500;">Pull request title</div>
+          <input type="text" id="prConfirmTitleInput" class="prompt-input"
+            value="chore(deps): patch vulnerable dependencies" autocomplete="off" />
+          <div style="font-weight:500;margin-top:6px;">Description (optional)</div>
+          <textarea id="prConfirmBodyInput" class="prompt-input" rows="3"
+            placeholder="Additional context..."></textarea>
+        </div>
+
+        <label class="switch-control" style="justify-content:space-between;width:100%;padding:4px 0;">
+          <span style="color:var(--text-muted);font-size:12px;">Use smallest safe versions where available</span>
+          <span style="display:inline-flex;align-items:center;">
+            <input type="checkbox" id="prUseMinimalToggle" class="switch-input" />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <div id="prConfirmError" class="upload-error-text" hidden></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn-secondary btn-sm" id="cancelPrConfirmBtn">Cancel</button>
+          <button type="button" class="btn-primary btn-sm" id="confirmPrBtn">
+            <span>Open PR</span>
+            <i data-lucide="git-pull-request-arrow"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Cmd/Ctrl+K) -->
+  <div class="cmdk-backdrop" id="cmdkBackdrop" hidden>
+    <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmdk-input-row">
+        <i data-lucide="search"></i>
+        <input type="text" id="cmdkInput" placeholder="Type a command or search scans..." autocomplete="off" />
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <div class="cmdk-list" id="cmdkList"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/auralis-bg.js?v=5"></script>
+  <script src="js/app.js?v=6"></script>
+</body>
+
+</html>
