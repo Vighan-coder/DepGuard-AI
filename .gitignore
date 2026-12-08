@@ -1,0 +1,54 @@
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database and encryption secrets
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+database/.secret.key
+
+# SQLite temporary files
+database/*-wal
+database/*-shm
+
+# Generated cache
+database/kev_cache.json
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# IDE settings
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
